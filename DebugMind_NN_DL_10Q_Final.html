@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DebugMind NN/DL Expert System</title>
+<style>
+:root{--bg:#0a0e1a;--surface:#111827;--s2:#1a2235;--border:#1e2d45;--accent:#00d4ff;--accent2:#7c3aed;--green:#10b981;--red:#ef4444;--amber:#f59e0b;--text:#e2e8f0;--muted:#64748b;--mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;--sans:Inter,system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans)}
+.page{max-width:780px;margin:0 auto;padding:20px 14px 60px}
+.hidden{display:none!important}
+.top-bar{display:flex;align-items:center;gap:12px;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.logo-box{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-weight:700;color:#fff;font-size:14px}
+.logo-name{font-weight:700;font-size:15px}
+.logo-sub{font-size:11px;color:var(--muted);font-family:var(--mono)}
+.badge{font-size:10px;font-family:var(--mono);padding:3px 8px;border-radius:4px;border:1px solid}
+.badge-blue{border-color:rgba(0,212,255,.3);color:var(--accent);background:rgba(0,212,255,.06)}
+.badge-purple{border-color:rgba(124,58,237,.3);color:#a78bfa;background:rgba(124,58,237,.06)}
+.badge-green{border-color:rgba(16,185,129,.3);color:var(--green);background:rgba(16,185,129,.06)}
+.badge-amber{border-color:rgba(245,158,11,.3);color:var(--amber);background:rgba(245,158,11,.06)}
+.badge-red{border-color:rgba(239,68,68,.3);color:var(--red);background:rgba(239,68,68,.06)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:14px}
+.card-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.lbl{font-size:11px;font-family:var(--mono);color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:5px;display:block}
+.inp{width:100%;padding:11px 14px;background:var(--s2);border:1px solid var(--border);border-radius:8px;font-size:14px;color:var(--text);font-family:var(--sans);margin-bottom:12px;outline:none}
+.inp:focus{border-color:var(--accent)}
+.btn-main{width:100%;padding:14px;border:none;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:13px;font-weight:700;font-family:var(--mono);cursor:pointer;margin-top:8px}
+.btn-main:hover{opacity:.9}
+.btn-sec{padding:9px 18px;border:1px solid var(--border);background:transparent;color:var(--muted);border-radius:8px;font-family:var(--mono);cursor:pointer}
+.btn-hint{flex:1;padding:10px;border:1px solid var(--border);background:transparent;color:var(--muted);border-radius:8px;font-family:var(--mono);font-size:12px;cursor:pointer}
+.btn-hint:hover{border-color:var(--amber);color:var(--amber)}
+.btn-next{flex:1;padding:10px;border:none;border-radius:8px;background:var(--accent);color:var(--bg);font-family:var(--mono);font-size:12px;font-weight:700;cursor:pointer;display:none}
+.err{color:var(--red);font-size:12px;font-family:var(--mono)}
+/* HUD */
+.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.hud-cell{background:var(--s2);border-radius:8px;padding:.65rem;text-align:center}
+.hud-v{font-family:var(--mono);font-size:16px;font-weight:700;color:var(--accent)}
+.hud-l{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:2px}
+.prog-track{height:4px;background:var(--s2);border-radius:99px;margin-bottom:12px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:99px;transition:width .5s}
+.step-row{display:flex;gap:4px;justify-content:center;margin-bottom:12px;flex-wrap:wrap}
+.sdot{width:22px;height:4px;border-radius:2px;background:var(--border);transition:background .3s}
+.sdot.done{background:var(--green)}
+.sdot.active{background:var(--accent)}
+/* Scenario */
+.code-box{background:#060b14;border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:12px}
+.code-pre{font-family:var(--mono);font-size:12px;line-height:1.9;white-space:pre-wrap;color:#a8d8ff}
+/* Chain */
+.chain-step{display:flex;gap:10px;margin-bottom:10px}
+.chain-num{width:26px;height:26px;border-radius:50%;background:var(--s2);border:1px solid var(--accent);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:10px;color:var(--accent);flex-shrink:0;margin-top:2px}
+.chain-rule{font-size:11px;font-family:var(--mono);color:var(--muted);margin-bottom:2px}
+.chain-fact{font-size:13px;color:var(--text)}
+.chain-cf{font-size:10px;font-family:var(--mono);margin-top:3px}
+/* CF */
+.cf-wrap{margin-bottom:10px}
+.cf-label{font-size:11px;font-family:var(--mono);color:var(--muted);margin-bottom:4px}
+.cf-track{height:18px;background:var(--s2);border-radius:4px;overflow:hidden}
+.cf-fill{height:100%;border-radius:4px;display:flex;align-items:center;padding-left:8px;transition:width .8s}
+.cf-val{font-size:10px;font-family:var(--mono);font-weight:700;color:#fff}
+/* Options */
+.opt{display:block;width:100%;text-align:left;padding:11px 14px;border:1px solid var(--border);border-radius:8px;font-size:13px;color:var(--text);background:transparent;cursor:pointer;margin-bottom:8px;font-family:var(--sans);transition:all .15s}
+.opt:hover{border-color:var(--accent);background:rgba(0,212,255,.04)}
+.opt.correct{border-color:var(--green)!important;background:rgba(16,185,129,.1);color:var(--green)}
+.opt.wrong{border-color:var(--red)!important;background:rgba(239,68,68,.09);color:var(--red)}
+.hint-bar{border-left:3px solid var(--accent);padding:.65rem 1rem;background:rgba(0,212,255,.05);border-radius:0 8px 8px 0;font-size:13px;color:var(--accent);font-style:italic;margin-bottom:12px;display:none}
+.explain-box{background:rgba(124,58,237,.07);border:1px solid rgba(124,58,237,.2);border-radius:10px;padding:.85rem 1rem;margin-top:.75rem;font-size:12px;color:#c4b5fd;line-height:1.7}
+.explain-hdr{font-size:11px;font-family:var(--mono);color:var(--accent2);font-weight:700;margin-bottom:5px}
+.act{display:flex;gap:8px;margin-top:.75rem}
+/* Q counter inside question */
+.q-counter{font-size:10px;font-family:var(--mono);color:var(--muted);margin-bottom:8px}
+/* Report */
+.grade-hero{text-align:center;padding:1.5rem 1rem}
+.grade-ring{width:110px;height:110px;border-radius:50%;margin:0 auto 1rem;display:flex;flex-direction:column;align-items:center;justify-content:center;border:3px solid}
+.grade-pct{font-family:var(--mono);font-size:28px;font-weight:700}
+.grade-lbl{font-size:10px;color:var(--muted);font-family:var(--mono)}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:1rem}
+.stat-cell{background:var(--s2);border-radius:8px;padding:.65rem;text-align:center}
+.stat-v{font-family:var(--mono);font-size:18px;font-weight:700;color:var(--accent)}
+.stat-l{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.rt-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px}
+.rt-row:last-child{border:none}
+.rt-k{color:var(--muted)}
+.rt-v{font-family:var(--mono);font-size:12px;font-weight:500;text-align:right}
+.verify{background:#060b14;border:1px solid var(--accent);border-radius:8px;padding:.75rem;font-family:var(--mono);font-size:18px;font-weight:700;color:var(--accent);letter-spacing:4px;text-align:center;margin:.75rem 0}
+.ans-item{padding:.65rem 0;border-bottom:1px solid var(--border)}
+.ans-item:last-child{border:none}
+.ans-q{font-size:11px;color:var(--muted);font-family:var(--mono);margin-bottom:3px}
+.share-box{background:#060b14;border:1px solid var(--border);border-radius:8px;padding:.75rem;font-family:var(--mono);font-size:11px;color:var(--muted);line-height:1.9;white-space:pre-wrap;word-break:break-all;margin-bottom:.75rem}
+.copy-btn{width:100%;padding:12px;border:1px solid var(--accent);background:rgba(0,212,255,.07);color:var(--accent);font-family:var(--mono);font-size:13px;font-weight:700;border-radius:8px;cursor:pointer}
+.copy-btn:hover{background:rgba(0,212,255,.14)}
+.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:7px}
+.bar-lbl{font-size:11px;font-family:var(--mono);color:var(--muted);width:50px;flex-shrink:0}
+.bar-track{flex:1;height:20px;background:var(--s2);border-radius:4px;overflow:hidden}
+.bar-fill{height:100%;border-radius:4px;display:flex;align-items:center;padding-left:8px}
+.bar-val{font-size:10px;font-family:var(--mono);font-weight:700;color:#fff}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="top-bar">
+    <div class="logo-box">ES</div>
+    <div style="flex:1">
+      <div class="logo-name">DebugMind NN/DL Expert System</div>
+      <div class="logo-sub">Forward Chaining · Certainty Factors · Knowledge Base</div>
+    </div>
+    <span class="badge badge-purple">v4.1 FIXED</span>
+  </div>
+
+  <!-- LOGIN -->
+  <div id="sLogin">
+    <div class="card">
+      <div class="card-title">🎓 Student Login</div>
+      <label class="lbl">Full name (letters only)</label>
+      <input class="inp" id="inName" placeholder="e.g. Ahmed Mohamed Ali" type="text"/>
+      <label class="lbl">Student ID (numbers only)</label>
+      <input class="inp" id="inId" placeholder="e.g. 2021045" type="text"/>
+      <div class="err" id="loginErr"></div>
+      <button class="btn-main" onclick="doLogin()">LAUNCH EXPERT SYSTEM →</button>
+    </div>
+    <div class="card">
+      <div class="card-title">ℹ️ About this game</div>
+      <div style="font-size:13px;color:var(--muted);line-height:1.8;">
+        • <strong style="color:var(--text)">15 NN/DL scenarios</strong> in the Knowledge Base — 10 selected randomly per session<br>
+        • <strong style="color:var(--text)">1 question per scenario</strong> = exactly 10 questions total per session<br>
+        • Real <strong style="color:var(--text)">Forward Chaining</strong> inference with Certainty Factors shown<br>
+        • Unique verification code + full report for your professor
+      </div>
+    </div>
+  </div>
+
+  <!-- LOADING -->
+  <div id="sLoad" class="hidden">
+    <div class="card" style="text-align:center;padding:3rem 1rem">
+      <div style="font-size:48px">🧠</div>
+      <div style="font-family:var(--mono);font-size:15px;font-weight:700;margin-top:12px">Inference Engine Starting...</div>
+      <div style="font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:6px" id="loadMsg">Loading knowledge base...</div>
+      <div style="margin-top:1.5rem;font-family:var(--mono);font-size:12px;color:var(--muted)">
+        Selecting 10 random scenarios for<br>        <span id="loadName" style="color:var(--accent)"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME -->
+  <div id="sGame" class="hidden">
+    <div class="hud">
+      <div class="hud-cell"><div class="hud-v" id="hudScore">0</div><div class="hud-l">Score</div></div>
+      <div class="hud-cell"><div class="hud-v" id="hudQ">1/10</div><div class="hud-l">Scenario</div></div>
+      <div class="hud-cell"><div class="hud-v" id="hudTime">00:00</div><div class="hud-l">Time</div></div>
+      <div class="hud-cell"><div class="hud-v" id="hudCF">-</div><div class="hud-l">Max CF</div></div>
+    </div>
+    <div class="prog-track"><div class="prog-fill" id="progFill" style="width:10%"></div></div>
+    <div class="step-row" id="stepRow"></div>
+
+    <!-- Scenario card -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:.75rem">
+        <div>
+          <div style="font-size:15px;font-weight:600" id="scTitle"></div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px" id="scType"></div>
+        </div>
+        <span class="badge" id="diffBadge">Easy</span>
+      </div>
+      <div style="font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:1rem" id="scDesc"></div>
+      <div class="code-box"><div class="code-pre" id="codeBody"></div></div>
+    </div>
+
+    <!-- Inference chain -->
+    <div class="card">
+      <div class="card-title">⛓ Inference Engine — Forward Chaining</div>
+      <div id="chainSteps"></div>
+    </div>
+
+    <!-- CF bars -->
+    <div class="card">
+      <div style="font-size:11px;font-family:var(--mono);color:var(--muted);margin-bottom:.75rem">Certainty Factors (CF) per hypothesis:</div>
+      <div id="cfBars"></div>
+      <div class="hint-bar" id="hintBar"></div>
+    </div>
+
+    <!-- Question card -->
+    <div class="card">
+      <div class="q-counter" id="qCounter">Question 1 of 5 in this scenario</div>
+      <div style="font-size:14px;font-weight:500;line-height:1.5;margin-bottom:1rem" id="qText"></div>
+      <div id="opts"></div>
+      <div class="explain-box hidden" id="explainBox">
+        <div class="explain-hdr">🤖 EXPERT SYSTEM EXPLANATION</div>
+        <div id="explainText"></div>
+      </div>
+      <div class="act">
+        <button class="btn-hint" id="hintBtn" onclick="doHint()">💡 Hint (−5 pts)</button>
+        <button class="btn-next" id="nextBtn" onclick="doNext()">NEXT →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- REPORT -->
+  <div id="sReport" class="hidden">
+    <div class="card">
+      <div class="grade-hero">
+        <div class="grade-ring" id="gradeRing">
+          <div class="grade-pct" id="gradePct">0%</div>
+          <div class="grade-lbl">SCORE</div>
+        </div>
+        <div style="font-size:22px;font-weight:600;margin-bottom:.25rem" id="repTitle"></div>
+        <div style="font-size:13px;color:var(--muted)" id="repSub"></div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-cell"><div class="stat-v" id="stPts">0</div><div class="stat-l">Points</div></div>
+        <div class="stat-cell"><div class="stat-v" id="stAcc">0%</div><div class="stat-l">Accuracy</div></div>
+        <div class="stat-cell"><div class="stat-v" id="stTime">00:00</div><div class="stat-l">Time</div></div>
+      </div>
+      <div id="perfBars"></div>
+    </div>
+    <div class="card" style="background:rgba(124,58,237,.07);border-color:rgba(124,58,237,.2)">
+      <div class="card-title" style="color:#a78bfa">🤖 AI Expert Feedback</div>
+      <div style="font-size:13px;color:#c4b5fd;line-height:1.7" id="aiFeedback"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">🎓 Official Student Report</div>
+      <div class="rt-row"><span class="rt-k">Name</span><span class="rt-v" id="rName"></span></div>
+      <div class="rt-row"><span class="rt-k">Student ID</span><span class="rt-v" id="rId"></span></div>
+      <div class="rt-row"><span class="rt-k">Topic</span><span class="rt-v" id="rTopic"></span></div>
+      <div class="rt-row"><span class="rt-k">Score</span><span class="rt-v" id="rScore"></span></div>
+      <div class="rt-row"><span class="rt-k">Level</span><span class="rt-v" id="rLevel"></span></div>
+      <div class="rt-row"><span class="rt-k">Questions answered</span><span class="rt-v" id="rQs"></span></div>
+      <div class="rt-row"><span class="rt-k">Hints used</span><span class="rt-v" id="rHints"></span></div>
+      <div class="rt-row"><span class="rt-k">Time taken</span><span class="rt-v" id="rTime"></span></div>
+      <div class="rt-row"><span class="rt-k">Date</span><span class="rt-v" id="rDate"></span></div>
+      <div class="rt-row" style="border:none"><span class="rt-k">Verification code</span><span class="rt-v" style="color:var(--accent)" id="rCode"></span></div>
+      <div class="verify" id="verifyBox"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">📋 Answer Log</div>
+      <div id="ansLog"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">📤 Share with your professor</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:.75rem">Copy the report below. The verification code proves authenticity.</div>
+      <div class="share-box" id="shareBox"></div>
+      <button class="copy-btn" id="copyBtn" onclick="doCopy()">📋 COPY FULL REPORT</button>
+      <button class="btn-sec" onclick="doRestart()" style="width:100%;margin-top:.5rem;text-align:center">🔄 PLAY AGAIN</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================================================================
+   KNOWLEDGE BASE — 15 Scenarios × 5 Questions = 75 total
+   Game picks 10 random scenarios → 50 questions per session
+================================================================ */
+const KB = [
+
+/* 1 */
+{topic:"Overfitting in CNN",type:"Model Generalization Issue",diff:"Easy",diffCls:"badge-green",
+desc:"Training accuracy is 98% but validation accuracy is only 72%. The model memorizes training data and fails on unseen examples.",
+code:"train_acc  = 98%\nval_acc    = 72%\ntrain_loss = 0.04  (decreasing)\nval_loss   = 1.82  (increasing)",
+rules:[
+  {id:"R1",if:"training accuracy >> validation accuracy",fires:"Generalization gap detected",cf:92},
+  {id:"R2",if:"validation loss increases while train loss decreases",fires:"Model is memorizing, not learning",cf:90},
+  {id:"R3",if:"large gap + memorization evidence",fires:"DIAGNOSIS: Overfitting",cf:96}
+],
+hypotheses:[{label:"Overfitting",cf:96,color:"#ef4444"},{label:"Underfitting",cf:5,color:"#10b981"},{label:"Data Leakage",cf:15,color:"#f59e0b"}],
+questions:[
+  {q:"What is the primary problem shown by these metrics?",opts:["Overfitting","Underfitting","Vanishing gradient","Data leakage"],ans:0,hint:"Training is great, validation is poor.",exp:"High training accuracy with much lower validation accuracy is the textbook definition of overfitting — the model memorizes instead of generalizing."},
+  {q:"What does the diverging loss (train ↓, val ↑) tell the expert system?",opts:["Training is perfect","The model generalizes well","The model is fitting noise in training data","Validation set is too large"],ans:2,hint:"Opposite directions = a problem.",exp:"When training loss decreases while validation loss increases, the model is learning patterns specific to the training set (including noise) that do not transfer to new data."},
+  {q:"Which combination of fixes does the expert system recommend?",opts:["Increase model depth","Add dropout + data augmentation + early stopping","Remove validation split","Use smaller learning rate only"],ans:1,hint:"You need regularization and more diverse data.",exp:"Dropout randomly disables neurons, data augmentation increases training diversity, and early stopping prevents over-training. Together they address overfitting from multiple angles."},
+  {q:"The Explanation Facility in an Expert System is responsible for:",opts:["Storing IF-THEN rules","Executing forward chaining","Showing HOW the diagnosis was reached","Training the neural network"],ans:2,hint:"It answers 'Why did the system conclude this?'",exp:"The Explanation Facility traces which rules fired and in what order, making the reasoning transparent. This is a key differentiator between Expert Systems and black-box models."},
+  {q:"CF=96% for Overfitting means:",opts:["The system is wrong 96% of the time","The system is 96% confident in this diagnosis given the evidence","96 rules exist in the KB","The model accuracy is 96%"],ans:1,hint:"CF measures confidence in a conclusion.",exp:"A Certainty Factor of 96% indicates very high confidence that the observed symptoms (high train acc, low val acc, diverging loss) point to overfitting as the root cause."}
+]},
+
+/* 2 */
+{topic:"Vanishing Gradient in Deep RNN",type:"Training Stability Issue",diff:"Medium",diffCls:"badge-amber",
+desc:"A 12-layer RNN trains very slowly. Early layers barely update after 50 epochs. The loss curve is nearly flat from epoch 5 onward.",
+code:"layers     = 12\nactivation = tanh\ngradient   = [epoch5: 1e-8, epoch10: 1e-9]\nloss_curve = flat after epoch 5",
+rules:[
+  {id:"R1",if:"deep network AND early layers barely update",fires:"Gradient flow is weakening through layers",cf:90},
+  {id:"R2",if:"tanh/sigmoid activation AND many layers",fires:"Gradient squashing compounds per layer",cf:86},
+  {id:"R3",if:"nearly-zero gradients in early layers",fires:"DIAGNOSIS: Vanishing Gradient",cf:95}
+],
+hypotheses:[{label:"Vanishing Gradient",cf:95,color:"#ef4444"},{label:"Exploding Gradient",cf:8,color:"#10b981"},{label:"Overfitting",cf:12,color:"#f59e0b"}],
+questions:[
+  {q:"What is the likely diagnosis?",opts:["Vanishing gradient","Exploding gradient","Overfitting","Dead ReLU units"],ans:0,hint:"Early layers stop learning in a deep network.",exp:"When gradients diminish as they backpropagate through many layers, early layers receive near-zero updates and stop learning. This is the vanishing gradient problem."},
+  {q:"Why does tanh specifically cause this issue in deep networks?",opts:["tanh outputs are always negative","tanh derivative is at most 0.25, compounding through many layers","tanh is not differentiable","tanh uses too much memory"],ans:1,hint:"Think about what happens when you multiply small numbers many times.",exp:"The derivative of tanh is max 1.0 at 0 and drops to near 0 at large values. Multiplied across 12 layers during backpropagation, even 0.5^12 ≈ 0.0002 — gradients essentially vanish."},
+  {q:"Which architectural fix best addresses vanishing gradients in RNNs?",opts:["Adding more tanh layers","Using LSTM or GRU units","Removing all activations","Using larger batch size"],ans:1,hint:"These were specifically designed to solve this.",exp:"LSTM (Long Short-Term Memory) and GRU (Gated Recurrent Unit) use gating mechanisms that allow gradients to flow unchanged over many time steps, directly solving the vanishing gradient problem in sequential models."},
+  {q:"What does a near-zero gradient in a layer mean practically?",opts:["That layer is learning very fast","That layer's weights are not updating — it is stuck","The model is overfitting at that layer","Batch size is too small"],ans:1,hint:"Gradient = rate of weight update.",exp:"The weight update formula is: w = w - lr × gradient. If gradient ≈ 0, then w ≈ w — no learning happens. That layer is effectively frozen, unable to improve."},
+  {q:"In forward chaining, R1 fires first and adds a new fact. What happens next?",opts:["The session ends","R2 checks the working memory including the new fact, and may fire","The user is asked to confirm","R3 automatically fires regardless"],ans:1,hint:"Each fired rule adds facts that enable subsequent rules.",exp:"Forward chaining is data-driven: R1 fires and adds 'Gradient flow weakening' to Working Memory. R2 then checks Working Memory, finds this new fact plus the tanh evidence, and fires, adding more facts until R3 can fire and produce the diagnosis."}
+]},
+
+/* 3 */
+{topic:"Exploding Gradient in Deep MLP",type:"Training Instability",diff:"Medium",diffCls:"badge-amber",
+desc:"Training loss oscillates wildly and sometimes produces NaN. Gradient norms spike to 10^6 in some batches. The model never converges.",
+code:"grad_norm  = [batch1: 1.2, batch2: 948000, batch3: NaN]\ntrain_loss = [0.8, 143.2, NaN, NaN]\nactivation = ReLU\nlayers     = 20",
+rules:[
+  {id:"R1",if:"loss spikes to NaN during training",fires:"Numerical instability detected",cf:93},
+  {id:"R2",if:"gradient norm is extremely large (>1000)",fires:"Gradient explosion is occurring",cf:91},
+  {id:"R3",if:"NaN loss AND huge gradient norms",fires:"DIAGNOSIS: Exploding Gradient",cf:97}
+],
+hypotheses:[{label:"Exploding Gradient",cf:97,color:"#ef4444"},{label:"Vanishing Gradient",cf:5,color:"#10b981"},{label:"Dead ReLU",cf:10,color:"#f59e0b"}],
+questions:[
+  {q:"What does a NaN training loss immediately indicate to the expert system?",opts:["The model converged","A numerical overflow or explosion has occurred","The dataset is too small","Validation is missing"],ans:1,hint:"NaN = Not a Number = numerical breakdown.",exp:"NaN in loss means a mathematical operation produced an invalid result (division by zero, overflow, etc.). Combined with huge gradient norms, this strongly indicates numerical instability from exploding gradients."},
+  {q:"What is the fastest fix for exploding gradients during training?",opts:["Increase learning rate","Apply gradient clipping (clip gradients to max norm 1.0)","Remove all hidden layers","Use tanh everywhere"],ans:1,hint:"Literally clip the gradient values.",exp:"Gradient clipping caps the gradient norm at a threshold (commonly 1.0 or 5.0) before the weight update, preventing any single update from being catastrophically large. It is the standard solution for exploding gradients."},
+  {q:"Why does a 20-layer ReLU network with poor initialization risk exploding gradients?",opts:["ReLU outputs are always 1","Without proper initialization (Xavier/He), weights can amplify signals exponentially through layers","ReLU ignores negative inputs permanently","20 layers is too few"],ans:1,hint:"Think about signal amplification through many multiplications.",exp:"During forward pass, if weights are large, activations grow exponentially through layers. During backpropagation, gradients follow the same path in reverse, also growing exponentially. Proper initialization (He for ReLU) keeps initial weight scales appropriate."},
+  {q:"Which optimizer feature helps mitigate exploding gradients automatically?",opts:["Momentum alone","Adaptive learning rates in Adam/RMSprop","Larger batch sizes","Dropout"],ans:1,hint:"Adaptive rates respond to gradient magnitude.",exp:"Adam and RMSprop scale the learning rate per-parameter based on recent gradient magnitudes. When gradients are large, the effective learning rate is reduced automatically, providing some protection against explosion."},
+  {q:"R3 has CF=97%, the highest. In expert system CF combination, this is because:",opts:["It fires last so it inherits the highest value","Two confirming rules (R1+R2) combined raise certainty: CF=CF1+CF2×(1-CF1)","CF is always highest for the last rule","97 is randomly assigned"],ans:1,hint:"CF combination formula increases certainty with more evidence.",exp:"CF_combined = 0.93 + 0.91×(1-0.93) = 0.93 + 0.0637 = 0.994 ≈ 97%. Each confirming piece of evidence raises overall certainty toward the diagnosis, mimicking how human experts gain confidence with more symptoms."}
+]},
+
+/* 4 */
+{topic:"Dead ReLU Units",type:"Activation Pathology",diff:"Medium",diffCls:"badge-amber",
+desc:"After 20 epochs, 60% of neurons in layer 3 output exactly 0 for all inputs. The model's capacity has effectively shrunk to 40% of designed size.",
+code:"dead_neurons_layer3 = 60%\nall_outputs_layer3  = 0.0 for any input\nlearning_rate       = 0.1  (high)\nbias_init           = 0.0",
+rules:[
+  {id:"R1",if:"neurons permanently output 0 for all inputs",fires:"Neurons are not activating",cf:94},
+  {id:"R2",if:"high learning rate OR negative bias initialization",fires:"ReLU threshold may have been passed irreversibly",cf:88},
+  {id:"R3",if:"permanently inactive neurons + architectural cause",fires:"DIAGNOSIS: Dead ReLU Problem",cf:95}
+],
+hypotheses:[{label:"Dead ReLU",cf:95,color:"#ef4444"},{label:"Overfitting",cf:8,color:"#10b981"},{label:"Gradient Vanishing",cf:20,color:"#f59e0b"}],
+questions:[
+  {q:"Why does ReLU produce 'dead' neurons?",opts:["ReLU is non-differentiable","Once a ReLU neuron receives a large negative input, its gradient is 0 and it can never recover","ReLU neurons fire too frequently","ReLU uses too much memory"],ans:1,hint:"ReLU(x) = max(0,x). What happens when x is always negative?",exp:"ReLU outputs 0 for all negative inputs, and critically the gradient is also 0 for negative inputs. If a neuron's weights are updated to make its pre-activation always negative (e.g. from a large learning rate step), it can never again produce a non-zero gradient and is 'dead' permanently."},
+  {q:"Which two factors in this scenario likely caused the dead neurons?",opts:["Small learning rate AND large dataset","High learning rate (0.1) AND zero bias initialization","ReLU activation AND dropout","Large batch size AND many layers"],ans:1,hint:"What can push all activations permanently negative?",exp:"A high learning rate can cause large weight updates that permanently push pre-activations below zero. Zero bias initialization gives no initial offset to keep pre-activations positive. Together they create ideal conditions for dead ReLU neurons."},
+  {q:"What is the recommended replacement for standard ReLU to reduce this problem?",opts:["Sigmoid","Leaky ReLU or ELU","Linear activation","Tanh"],ans:1,hint:"These allow small gradients even for negative inputs.",exp:"Leaky ReLU uses a small slope (0.01) for negative inputs instead of zero: f(x) = x if x>0, else 0.01x. This means the gradient is always non-zero, preventing neurons from dying permanently."},
+  {q:"If 60% of neurons in layer 3 are dead, what is the practical effect on model capacity?",opts:["No effect — other layers compensate completely","The effective model capacity is reduced to ~40% of designed size for signals passing through layer 3","Training becomes faster","Overfitting is reduced"],ans:1,hint:"Dead neurons carry no information forward.",exp:"Dead neurons always output 0, so they contribute nothing to subsequent layers. Any information that was supposed to be encoded by those 60% of neurons is lost. The model's effective capacity is significantly reduced."},
+  {q:"Which KB component stores the rule 'IF neurons permanently output 0 THEN Dead ReLU suspected'?",opts:["Working Memory","Inference Engine","Knowledge Base","Explanation Facility"],ans:2,hint:"IF-THEN rules are stored in one specific component.",exp:"The Knowledge Base stores all IF-THEN production rules representing expert knowledge. The Inference Engine reads these rules from the KB and decides which ones to fire based on the current facts in Working Memory."}
+]},
+
+/* 5 */
+{topic:"Data Leakage in ML Pipeline",type:"Evaluation Error",diff:"Hard",diffCls:"badge-red",
+desc:"A fraud detection model achieves 99.8% test accuracy during development, but drops to 61% in production. No code changes were made between evaluation and deployment.",
+code:"test_accuracy_dev  = 99.8%\ntest_accuracy_prod = 61.0%\npreprocessing      = fitted on FULL dataset before split\nfeatures           = includes 'transaction_processed' flag",
+rules:[
+  {id:"R1",if:"huge gap between dev test accuracy and production accuracy",fires:"Evaluation is not reflecting real performance",cf:90},
+  {id:"R2",if:"preprocessing was fit on full data before train/test split",fires:"Test set information leaked into training",cf:95},
+  {id:"R3",if:"evaluation inflation + preprocessing leak",fires:"DIAGNOSIS: Data Leakage",cf:97}
+],
+hypotheses:[{label:"Data Leakage",cf:97,color:"#ef4444"},{label:"Overfitting",cf:25,color:"#f59e0b"},{label:"Distribution Shift",cf:30,color:"#64748b"}],
+questions:[
+  {q:"What is data leakage?",opts:["Training data is too large","Information from the test/future leaks into training, inflating evaluation metrics","The model uses too many features","The dataset has class imbalance"],ans:1,hint:"The model 'knows' things it shouldn't during training.",exp:"Data leakage occurs when information that would not be available at prediction time is present during training or evaluation, causing artificially inflated performance metrics that collapse in production."},
+  {q:"Why does fitting the scaler on the full dataset before splitting cause leakage?",opts:["It doesn't — normalization is always safe","The scaler learns statistics (mean, std) from test examples, which then influence how training data is processed","Scalers only affect speed, not accuracy","The test set becomes larger"],ans:1,hint:"The scaler learns from data it should never have seen.",exp:"Fitting StandardScaler on the full dataset before splitting means the scaler has seen test set statistics. When it normalizes the training data, it uses those test-influenced statistics. The model indirectly 'knows' test data characteristics — a form of information leakage."},
+  {q:"The feature 'transaction_processed' is suspicious. Why?",opts:["It is a numeric feature","It may only be set AFTER fraud processing occurs — meaning it reveals the label during training","It has too many unique values","It is correlated with the target variable"],ans:1,hint:"When is this flag set in the real world?",exp:"If 'transaction_processed' is set as part of fraud investigation or post-processing, it is effectively a future feature — it reveals the outcome. Including it during training creates target leakage, where the model learns to predict from information derived from the answer."},
+  {q:"What is the correct pipeline order to prevent leakage?",opts:["Fit scaler on all data → split → train","Split data first → fit scaler on training set only → transform both sets separately","Use all data for both fitting and evaluation","Scale only the test set"],ans:1,hint:"The test set must remain completely unseen during preprocessing.",exp:"The golden rule: split first, then fit all preprocessing on training data only. Apply the fitted preprocessor to the test set using transform() (not fit_transform()). This ensures the test set remains truly unseen information."},
+  {q:"Why is the expert system's Explanation Facility especially valuable for data leakage bugs?",opts:["It fixes the leakage automatically","It shows which rules fired and which symptoms triggered the diagnosis, helping the developer trace the exact source","It increases model accuracy","It speeds up training"],ans:1,hint:"Leakage bugs are hard to find — understanding the reasoning path helps.",exp:"Data leakage bugs are notoriously hard to identify. The Explanation Facility's rule trace (R1→R2→R3) pinpoints which observations led to the diagnosis, guiding developers to look at preprocessing pipelines and feature engineering rather than model architecture."}
+]},
+
+/* 6 */
+{topic:"Class Imbalance in Binary Classifier",type:"Dataset Quality Issue",diff:"Easy",diffCls:"badge-green",
+desc:"A medical diagnosis model reports 97% accuracy, but the confusion matrix shows it predicts 'healthy' for every single patient. The positive class is only 3% of the dataset.",
+code:"accuracy          = 97%\nprecision_sick    = 0.00\nrecall_sick       = 0.00\nclass_distribution= {healthy: 97%, sick: 3%}\nprediction_dist   = {healthy: 100%, sick: 0%}",
+rules:[
+  {id:"R1",if:"high accuracy but zero recall on minority class",fires:"Accuracy is misleading — model predicts majority class only",cf:95},
+  {id:"R2",if:"class distribution is severely imbalanced",fires:"Minority class is being ignored during training",cf:90},
+  {id:"R3",if:"zero minority recall + class imbalance",fires:"DIAGNOSIS: Class Imbalance Problem",cf:97}
+],
+hypotheses:[{label:"Class Imbalance",cf:97,color:"#ef4444"},{label:"Overfitting",cf:10,color:"#f59e0b"},{label:"Wrong Model",cf:5,color:"#10b981"}],
+questions:[
+  {q:"Why is 97% accuracy misleading here?",opts:["97% is actually a great score","The model achieves 97% by predicting 'healthy' for everyone — matching the 97% majority class without learning anything","Accuracy is always the best metric","The test set is too small"],ans:1,hint:"What percentage would a model predicting 'healthy' always get?",exp:"A trivial classifier that always predicts the majority class achieves 97% accuracy — equal to the majority class proportion. This is the accuracy paradox. The model has learned nothing useful about detecting sick patients."},
+  {q:"Which metric should replace accuracy for imbalanced classification?",opts:["Increase accuracy threshold to 99%","Use F1-score, AUC-ROC, or balanced accuracy that properly weight minority class performance","Use training accuracy instead","Use loss as the primary metric"],ans:1,hint:"You need metrics that penalize missing the minority class.",exp:"F1-score = harmonic mean of precision and recall. AUC-ROC measures discrimination ability across all thresholds. Both are insensitive to class imbalance and would correctly reveal this model's failure to detect sick patients."},
+  {q:"Which technique directly addresses training on imbalanced data?",opts:["Remove minority class samples","Use SMOTE (oversampling) or class_weight='balanced' in the loss function","Train only on majority class","Use a smaller model"],ans:1,hint:"Give the minority class more importance during training.",exp:"SMOTE generates synthetic minority class samples. class_weight='balanced' adjusts the loss function to penalize misclassifying minority examples more heavily. Both force the model to pay attention to the rare class."},
+  {q:"In the expert system's Working Memory, which fact triggers R1?",opts:["Class distribution = 97%/3%","Accuracy = 97% AND recall_sick = 0.00","Model has many parameters","Training loss is low"],ans:1,hint:"R1's condition is: 'high accuracy but zero recall on minority class'.",exp:"Working Memory holds the current observable facts. R1's IF condition requires both 'high accuracy' AND 'zero recall on minority class' to be present as facts. The combination of accuracy=97% and recall_sick=0.00 exactly matches this condition and fires R1."},
+  {q:"This scenario shows a 'null model'. What is a null model?",opts:["A model with no parameters","A model that always predicts the most frequent class, used as a baseline","A model that uses random weights","A model trained without data"],ans:1,hint:"It is the simplest possible classifier.",exp:"A null model (or naive baseline) always predicts the most frequent class. It achieves accuracy equal to majority class proportion. Any real classifier must significantly outperform the null model to demonstrate it has actually learned something."}
+]},
+
+/* 7 */
+{topic:"Underfitting in Linear Model",type:"Model Capacity Issue",diff:"Easy",diffCls:"badge-green",
+desc:"A neural network with 1 hidden layer (8 neurons) is trained on a complex image classification task with 100 classes. Both training and validation accuracy are stuck at 12%.",
+code:"hidden_layers = 1\nneurons       = 8\ntask          = 100-class image classification\ntrain_acc     = 12%\nval_acc       = 11%\nrandom_chance = 1%",
+rules:[
+  {id:"R1",if:"training AND validation accuracy are both very low",fires:"Model is not fitting even the training data",cf:92},
+  {id:"R2",if:"model capacity is very small relative to task complexity",fires:"Insufficient parameters to learn the required patterns",cf:88},
+  {id:"R3",if:"low train acc + capacity mismatch",fires:"DIAGNOSIS: Underfitting",cf:95}
+],
+hypotheses:[{label:"Underfitting",cf:95,color:"#ef4444"},{label:"Overfitting",cf:3,color:"#10b981"},{label:"Data Leakage",cf:2,color:"#f59e0b"}],
+questions:[
+  {q:"What distinguishes underfitting from overfitting?",opts:["Underfitting: high train acc, low val acc. Overfitting: low train acc, low val acc","Underfitting: both train and val accuracy are low. Overfitting: high train acc, low val acc","They are the same problem","Underfitting only occurs with linear models"],ans:1,hint:"Underfitting fails even on training data.",exp:"Underfitting means the model is too simple to capture the underlying patterns — it fails on both training AND validation data. Overfitting means the model memorizes training data but fails to generalize — high training performance, low validation performance."},
+  {q:"Why is 1 hidden layer with 8 neurons insufficient for 100-class image classification?",opts:["Image classification requires exactly 2 layers","This architecture has far too few parameters to learn 100 distinct visual patterns","8 neurons is always enough","The number of classes doesn't affect required capacity"],ans:1,hint:"Think about how many patterns the model needs to distinguish.",exp:"Modern image classifiers like ResNet use millions of parameters. A 8-neuron single hidden layer has perhaps a few hundred parameters — completely insufficient to learn the complex hierarchical features (edges, shapes, textures, objects) needed to distinguish 100 classes."},
+  {q:"What is the recommended fix for underfitting?",opts:["Add dropout","Add more layers and neurons, or switch to a pre-trained CNN","Reduce training data","Increase regularization"],ans:1,hint:"The model needs more capacity.",exp:"Underfitting requires increasing model capacity: more layers, more neurons, or a more expressive architecture. For image classification, using a pre-trained CNN (VGG, ResNet) via transfer learning is often the most effective approach."},
+  {q:"The bias-variance tradeoff says underfitting is a _____ problem:",opts:["High variance, low bias","High bias, low variance","High variance, high bias","Low bias, low variance"],ans:1,hint:"Simple models have systematic errors.",exp:"Underfitting models are high bias: they make systematic errors because they are too simple to represent the true relationship in the data. Low variance means their predictions are consistent (consistently wrong). Overfitting is the opposite: low bias, high variance."},
+  {q:"What performance benchmark should be checked before declaring underfitting?",opts:["Compare to a 100% accuracy target","Compare to a null model (random chance = 1% for 100 classes)","Compare to training loss only","Compare to competitors"],ans:1,hint:"12% vs. random chance of 1%.",exp:"For 100-class classification, random chance is 1%. Achieving 12% is 12x better than random — the model has learned something, but is far from useful. The comparison to the null baseline provides context for how much improvement is needed."}
+]},
+
+/* 8 */
+{topic:"Batch Size Effect on Convergence",type:"Hyperparameter Issue",diff:"Medium",diffCls:"badge-amber",
+desc:"With batch_size=1024, training is fast but the model converges to a sharp minimum with poor generalization. When batch_size=32, training is slower but achieves better test accuracy.",
+code:"batch_size_A = 1024  -> test_acc = 74%, sharp minimum\nbatch_size_B = 32    -> test_acc = 88%, flat minimum\nlearning_rate = 0.001 (same for both)",
+rules:[
+  {id:"R1",if:"large batch produces sharp minima with poor generalization",fires:"Sharp minima correlate with large batch training",cf:88},
+  {id:"R2",if:"small batch produces flatter minima with better generalization",fires:"Noise in small batch gradient estimates helps escape sharp minima",cf:85},
+  {id:"R3",if:"batch size correlates with minimum sharpness",fires:"DIAGNOSIS: Large batch generalization gap",cf:90}
+],
+hypotheses:[{label:"Batch Size Issue",cf:90,color:"#ef4444"},{label:"Learning Rate Issue",cf:35,color:"#f59e0b"},{label:"Overfitting",cf:20,color:"#10b981"}],
+questions:[
+  {q:"Why do large batch sizes tend to converge to sharp minima?",opts:["Large batches use less memory","Large batches compute more accurate gradients that consistently point to the nearest local minimum, even if sharp","Large batches are always better","Sharp minima generalize better"],ans:1,hint:"More accurate gradient = less exploration.",exp:"Large batch gradients are low-noise, accurate estimates that efficiently descend to the nearest local minimum. Sharp minima are narrow — small input changes cause large output changes. Small batches add noise that helps the optimizer escape sharp minima and find wider, more generalizable ones."},
+  {q:"What is a 'flat minimum' and why does it generalize better?",opts:["A minimum with zero loss","A broad region of low loss where small weight perturbations cause small accuracy drops","A minimum only achieved with dropout","A minimum found by SGD exclusively"],ans:1,hint:"Robustness to small perturbations.",exp:"Flat (wide) minima have low loss over a broad region of parameter space. Small perturbations (like input noise or slight distribution shift) keep the model in the low-loss region. Sharp minima lose performance quickly with tiny perturbations, making them fragile in production."},
+  {q:"Which technique allows large batch training while preserving generalization?",opts:["Reduce epochs","Linear learning rate scaling (increase LR proportionally to batch size) with warmup","Use tanh activation","Remove dropout"],ans:1,hint:"The learning rate needs to be adjusted.",exp:"The linear scaling rule (Goyal et al., 2017): when multiplying batch size by k, multiply learning rate by k. This maintains the same expected weight update magnitude. Warmup prevents instability at the start. This is standard practice in large-scale distributed training (e.g., training on 256 GPUs)."},
+  {q:"From an expert system perspective, what type of rule is 'IF large batch THEN check for sharp minimum'?",opts:["A backward chaining goal","A forward chaining production rule","A certainty factor","A working memory fact"],ans:1,hint:"It starts from a fact and derives a conclusion.",exp:"This is a forward chaining production rule stored in the Knowledge Base. It has the IF-THEN form: IF (observable symptom: large batch size used) THEN (new fact: check for sharp minimum characteristics). The Inference Engine fires this rule when the matching symptom is in Working Memory."},
+  {q:"The expert system shows CF=90% for 'Batch Size Issue'. What is the best interpretation?",opts:["The model will definitely perform 90% accurately","There is 90% confidence this diagnosis is correct given the observed evidence","90% of questions are about batch size","CF=90 means 90 rules fired"],ans:1,hint:"CF measures confidence, not accuracy.",exp:"CF=90% reflects the expert system's confidence level that 'large batch generalization gap' is the correct diagnosis given the observed pattern (large batch → sharp minimum, small batch → flat minimum). It is not a probability in the strict sense, but a measure of evidential support."}
+]},
+
+/* 9 */
+{topic:"Learning Rate Too High",type:"Hyperparameter Issue",diff:"Easy",diffCls:"badge-green",
+desc:"Training loss starts at 2.3, drops to 0.8 in epoch 1, then oscillates between 0.7 and 2.1 indefinitely. The model never converges despite 100 epochs.",
+code:"lr           = 0.9\noptimizer    = SGD\nloss_epoch0  = 2.31\nloss_epoch1  = 0.82\nloss_epoch10 = oscillates between 0.71 and 2.14\nloss_epoch100= no convergence",
+rules:[
+  {id:"R1",if:"loss oscillates without converging",fires:"Optimizer is overshooting the minimum",cf:91},
+  {id:"R2",if:"learning rate is very high (0.9 for SGD)",fires:"Steps are too large to settle into a minimum",cf:94},
+  {id:"R3",if:"overshoot pattern + high LR",fires:"DIAGNOSIS: Learning Rate Too High",cf:96}
+],
+hypotheses:[{label:"LR Too High",cf:96,color:"#ef4444"},{label:"Vanishing Gradient",cf:5,color:"#10b981"},{label:"Dead ReLU",cf:3,color:"#f59e0b"}],
+questions:[
+  {q:"What does the oscillating loss pattern indicate to the expert system?",opts:["The model is converging slowly","The optimizer is repeatedly overshooting the loss minimum — taking steps too large to settle","The dataset has class imbalance","The model is overfitting"],ans:1,hint:"Imagine rolling a ball that keeps jumping over the valley.",exp:"When the learning rate is too high, gradient descent updates are too large. The optimizer crosses the minimum, finds itself on the other side of the loss surface, and steps back — creating persistent oscillation. The model never settles at the minimum."},
+  {q:"LR=0.9 is problematic for SGD. What range is typically safe?",opts:["0.5 to 1.0","0.0001 to 0.01 for SGD, or use Adam with default 0.001","Any value works with enough epochs","Higher LR always trains faster"],ans:1,hint:"Standard SGD needs much smaller steps.",exp:"Typical safe SGD learning rates are 0.001 to 0.1 depending on the problem. Adam's default 0.001 is far more robust because it adapts the effective learning rate per parameter. LR=0.9 for SGD causes steps so large the optimizer cannot find and stay at a minimum."},
+  {q:"What technique automatically adjusts the learning rate during training?",opts:["Increasing batch size","Learning rate scheduling (e.g., ReduceLROnPlateau, cosine annealing)","Adding more neurons","Using dropout"],ans:1,hint:"The LR can be changed dynamically.",exp:"Learning rate schedulers automatically reduce the LR when training plateaus (ReduceLROnPlateau) or follow a cosine curve (cosine annealing). This allows initially fast learning followed by fine-grained convergence — avoiding both slow convergence and oscillation."},
+  {q:"How does Adam optimizer reduce the risk of this problem compared to plain SGD?",opts:["Adam uses a fixed learning rate of exactly 0.001","Adam maintains per-parameter adaptive learning rates based on gradient history, effectively reducing LR where gradients are large","Adam removes the need for backpropagation","Adam uses batch size of 1"],ans:1,hint:"Adaptive = it adjusts to gradient magnitude.",exp:"Adam maintains first and second moment estimates of gradients. The effective learning rate per parameter is LR / sqrt(v + ε) where v is the running average of squared gradients. Large gradients automatically receive smaller effective learning rates, providing built-in oscillation resistance."},
+  {q:"In this expert system session, after R1 and R2 both fire, what component stores their conclusions as new facts?",opts:["Knowledge Base","Explanation Facility","Working Memory","User Interface"],ans:2,hint:"Fired rule conclusions are stored here for other rules to use.",exp:"Working Memory (the Fact Base) stores both initial observations and newly derived facts from fired rules. After R1 fires and adds 'overshooting pattern detected', and R2 fires and adds 'steps too large', R3 can check Working Memory, find both facts, and fire to produce the final diagnosis."}
+]},
+
+/* 10 */
+{topic:"Dropout Misconfiguration",type:"Regularization Error",diff:"Medium",diffCls:"badge-amber",
+desc:"A model trained with dropout_rate=0.8 shows both train accuracy (54%) and val accuracy (52%) being very low. Setting dropout_rate=0.0 raises train_acc to 94% but val_acc drops to 68%.",
+code:"dropout_rate = 0.8\ntrain_acc    = 54%   (too low)\nval_acc      = 52%   (both low)\n--- fix attempt ---\ndropout_rate = 0.0\ntrain_acc    = 94%   (too high)\nval_acc      = 68%   (gap returns)",
+rules:[
+  {id:"R1",if:"dropout rate is very high AND both accuracy values are low",fires:"Dropout is suppressing too many neurons — model capacity is crippled",cf:90},
+  {id:"R2",if:"removing dropout entirely causes overfitting",fires:"Some dropout is needed — optimal rate is between extremes",cf:88},
+  {id:"R3",if:"too much dropout=underfit, none=overfit",fires:"DIAGNOSIS: Dropout rate needs tuning (0.2-0.5 typical)",cf:93}
+],
+hypotheses:[{label:"Dropout Misconfigured",cf:93,color:"#ef4444"},{label:"Overfitting",cf:30,color:"#f59e0b"},{label:"Underfitting",cf:25,color:"#10b981"}],
+questions:[
+  {q:"Why does dropout_rate=0.8 cause both train and validation accuracy to be low?",opts:["Dropout always improves accuracy","With 80% of neurons randomly disabled each batch, the model has too little capacity to learn — it underfits","Dropout only affects validation","Dropout rate 0.8 is optimal"],ans:1,hint:"80% neurons disabled = only 20% active per batch.",exp:"Dropout rate=0.8 means 80% of neurons are randomly set to 0 each batch. The model effectively has only 20% of its capacity available per training step — insufficient to learn complex patterns. This causes underfitting (both train and val accuracy suffer)."},
+  {q:"What is the typical recommended dropout rate range for dense layers?",opts:["0.7 to 0.9","0.2 to 0.5","0.0 to 0.1","Exactly 0.5 always"],ans:1,hint:"Balance between regularization and capacity.",exp:"Common practice: 0.2–0.5 for dense layers, 0.1–0.3 for convolutional layers. The original dropout paper recommended 0.5 for large dense layers. Values above 0.6 typically hurt model capacity more than they help regularization."},
+  {q:"At test time, how does dropout behave compared to training time?",opts:["Dropout continues randomly dropping neurons","Dropout is disabled — all neurons are active, but their outputs are scaled by (1-rate)","Dropout rate doubles at test time","Test uses a different dropout mask"],ans:1,hint:"During inference, we want the full model.",exp:"During training, dropout randomly zeros neurons. During testing (inference), dropout is disabled and all neurons are active. To maintain the same expected activation magnitude, outputs are scaled by (1-dropout_rate) — this is the 'inverted dropout' technique used in modern frameworks."},
+  {q:"The expert system identified this from TWO experiments. What reasoning technique is this?",opts:["Backward chaining","Differential diagnosis — testing contradictory fixes to narrow down the cause","Fuzzy logic","Case-based reasoning"],ans:1,hint:"Testing high and low extremes to find the right range.",exp:"Differential diagnosis (common in medical expert systems like MYCIN) involves testing alternative hypotheses by observing the effects of interventions. Here, trying dropout=0.8 (underfits) and dropout=0.0 (overfits) together confirm the diagnosis: the optimal rate lies between these extremes."},
+  {q:"Which expert system component would store the observation from BOTH experiments for rule R3 to use?",opts:["Knowledge Base — it stores both experiments","Inference Engine — it runs both experiments","Working Memory — it accumulates facts from both experiments","Explanation Facility — it explains both"],ans:2,hint:"Facts accumulate here during a reasoning session.",exp:"Working Memory accumulates all facts throughout the session: {experiment1: dropout=0.8→underfit, experiment2: dropout=0.0→overfit}. R3's IF condition requires BOTH facts to be present. Working Memory makes this cross-experiment reasoning possible."}
+]},
+
+/* 11 */
+{topic:"Transfer Learning — Domain Mismatch",type:"Model Adaptation Issue",diff:"Hard",diffCls:"badge-red",
+desc:"ResNet50 pretrained on ImageNet is fine-tuned on medical X-ray classification. Despite fine-tuning, accuracy plateaus at 61% — far below the 92% achieved by training from scratch with sufficient data.",
+code:"base_model     = ResNet50 (ImageNet)\ntarget_domain  = chest X-rays (grayscale, medical)\nfine_tune_acc  = 61%  (plateau)\nfrom_scratch   = 92%  (given enough data)\nfrozen_layers  = all conv layers",
+rules:[
+  {id:"R1",if:"pretrained model plateau despite fine-tuning",fires:"Features from source domain may not transfer well",cf:85},
+  {id:"R2",if:"source (ImageNet) and target (X-rays) domains are very different",fires:"Domain mismatch reduces transfer benefit",cf:88},
+  {id:"R3",if:"feature mismatch + grayscale medical vs RGB natural images",fires:"DIAGNOSIS: Domain Mismatch in Transfer Learning",cf:91}
+],
+hypotheses:[{label:"Domain Mismatch",cf:91,color:"#ef4444"},{label:"Overfitting",cf:20,color:"#f59e0b"},{label:"Underfitting",cf:15,color:"#10b981"}],
+questions:[
+  {q:"Why might ImageNet features transfer poorly to medical X-rays?",opts:["ResNet is too small for X-rays","ImageNet features detect natural image patterns (colors, textures, objects). X-rays have very different statistics (grayscale, opacity gradients, anatomical structures)","Transfer learning always works perfectly","Medical datasets are always too small"],ans:1,hint:"The domain gap matters.",exp:"Transfer learning works best when source and target domains are similar. ImageNet (1000 natural object classes, RGB) is very different from medical X-rays (grayscale, subtle opacity differences indicating pathology). Low-level features like edges may transfer, but mid/high-level features are domain-specific."},
+  {q:"Keeping all convolutional layers frozen is likely hurting performance. Why?",opts:["Frozen layers use less memory","Frozen ImageNet layers encode natural image features that are wrong for X-rays — they need to be updated for the new domain","Frozen layers always improve transfer learning","More frozen layers always give better results"],ans:1,hint:"The pre-learned features themselves are mismatched.",exp:"When domain mismatch is large, earlier convolutional layers may need to be unfrozen and fine-tuned so they can adapt their features to the target domain. A progressive unfreezing strategy (unfreeze from top layers downward) is often effective."},
+  {q:"What is the correct fine-tuning strategy for large domain mismatch?",opts:["Freeze everything and only train the classifier","Use a very large learning rate","Progressively unfreeze layers from top (task-specific) down to bottom (generic features), with a small learning rate","Replace the entire network with a random init"],ans:2,hint:"Carefully unfreeze in the right order.",exp:"Progressive unfreezing: first fine-tune only the top classifier, then unfreeze and fine-tune the last few convolutional blocks, then earlier blocks if needed. Use a small LR (0.0001 or less) to avoid destroying pre-trained weights. This balances preserving generic features while adapting domain-specific ones."},
+  {q:"The expert system assigns CF=91% to Domain Mismatch, but also CF=20% to Overfitting. What does this tell us?",opts:["The system is confused","There is high confidence in Domain Mismatch as the primary cause, but Overfitting cannot be fully ruled out — multiple diagnoses can coexist","CF values should sum to 100%","Overfitting is also 91%"],ans:1,hint:"Expert systems can hold multiple hypotheses simultaneously.",exp:"Unlike binary classification, expert systems can maintain multiple competing hypotheses with different certainty levels. CF=91% means strong evidence for Domain Mismatch as the primary issue. CF=20% for Overfitting means it is a secondary possibility worth investigating — perhaps the fine-tuned layers are overfitting the small medical dataset."},
+  {q:"What is 'catastrophic forgetting' in the context of transfer learning fine-tuning?",opts:["The model forgets the training labels","Aggressively fine-tuning a pretrained model with a high LR overwrites the pretrained weights, destroying valuable source domain features","The GPU forgets the model weights","Dropout causes the model to forget training examples"],ans:1,hint:"Pre-trained knowledge can be destroyed.",exp:"Catastrophic forgetting occurs when fine-tuning with a large learning rate completely overwrites the pretrained weights. The model 'forgets' what it learned from ImageNet. To prevent this, fine-tuning uses a very small LR (typically 10-100x smaller than initial training LR) to make only small adjustments to existing features."}
+]},
+
+/* 12 */
+{topic:"Gradient Checkpointing vs Memory OOM",type:"Computational Resource Issue",diff:"Hard",diffCls:"badge-red",
+desc:"Training a 12-billion parameter language model crashes with CUDA Out of Memory error after epoch 1, step 3. GPU memory peaks at 78GB on a 40GB A100.",
+code:"model_params = 12B\nbatch_size   = 32\nseq_length   = 2048\ngpu_memory   = 40GB A100\npeak_usage   = 78GB (OOM crash)\nactivations  = stored for all layers",
+rules:[
+  {id:"R1",if:"CUDA OOM with large model",fires:"Memory usage exceeds GPU capacity",cf:98},
+  {id:"R2",if:"all layer activations stored simultaneously for backprop",fires:"Activation memory scales with model depth × batch × sequence length",cf:90},
+  {id:"R3",if:"OOM + activation storage is the bottleneck",fires:"DIAGNOSIS: Need gradient checkpointing or memory optimization",cf:95}
+],
+hypotheses:[{label:"Memory OOM",cf:95,color:"#ef4444"},{label:"Batch Too Large",cf:40,color:"#f59e0b"},{label:"Model Too Large",cf:35,color:"#10b981"}],
+questions:[
+  {q:"Why does storing activations for all layers cause memory issues?",opts:["Activations are very small","During backpropagation, all intermediate activations must be stored to compute gradients. For a deep model with long sequences, this can exceed GPU memory","Activations only matter during inference","Storing activations improves speed"],ans:1,hint:"Backprop needs the forward pass outputs.",exp:"Backpropagation requires storing all intermediate layer activations from the forward pass to compute gradients. For a 12B model with 96 layers, batch=32, seq=2048: activation memory ≈ layers × batch × seq × hidden_dim × 2 bytes. This quickly exceeds 40GB."},
+  {q:"What is gradient checkpointing and how does it help?",opts:["It saves the gradient to disk","Instead of storing all activations, only checkpoint activations at certain layers and recompute others during backprop — trading compute for memory","It increases batch size","It removes the need for backpropagation"],ans:1,hint:"Recompute instead of store.",exp:"Gradient checkpointing (rematerialization) stores only activations at checkpoint layers. During backpropagation, intermediate activations are recomputed on-demand from the nearest checkpoint. This reduces memory from O(n) to O(√n) layers, at the cost of ~30-40% extra compute."},
+  {q:"What other memory optimization reduces per-step peak memory for large LLMs?",opts:["Using float64 instead of float32","Mixed precision training (fp16/bf16) reduces activation size by 2x with minimal accuracy impact","Increasing learning rate","Using smaller vocabulary"],ans:1,hint:"Halve the bits, halve the memory.",exp:"Mixed precision training uses 16-bit floats (fp16 or bf16) for activations and forward/backward passes, while keeping a fp32 master copy for weight updates. This approximately halves memory usage for activations, a critical optimization for training large models."},
+  {q:"The expert system assigns CF=40% to 'Batch Too Large' as a secondary hypothesis. What action does this suggest?",opts:["Ignore it — CF=40% is too low","Investigate batch size reduction as a potential contributing factor, even though it is not the primary diagnosis","Increase batch size to 64","It means batch size is definitely the cause"],ans:1,hint:"Secondary hypotheses guide further investigation.",exp:"In expert system diagnosis, secondary hypotheses with moderate CF (30-50%) indicate factors worth investigating. CF=40% for 'Batch Too Large' means: batch=32 with seq=2048 and 12B params is contributing to the memory problem. Reducing to batch=4 with gradient accumulation over 8 steps could reduce peak memory significantly."},
+  {q:"Which expert system reasoning concept is demonstrated when R1 fires first, then R2 uses R1's conclusion to fire?",opts:["Backward chaining","Chained forward inference — conclusions from early rules become facts that trigger later rules","Fuzzy logic","Case-based reasoning"],ans:1,hint:"Rules build on each other.",exp:"Chained forward inference is the core mechanism of forward chaining expert systems. R1 fires and adds 'Memory usage exceeds GPU capacity' to Working Memory. R2 then finds this fact plus 'activations stored simultaneously', fires, and adds a new fact. R3 uses both to produce the final diagnosis. Each rule's conclusion enables subsequent rules."}
+]},
+
+/* 13 */
+{topic:"Label Noise in Training Data",type:"Data Quality Issue",diff:"Medium",diffCls:"badge-amber",
+desc:"A model trained on a crowdsourced dataset achieves low accuracy despite sufficient size and model capacity. Human verification reveals 23% of labels are incorrect due to annotator disagreement.",
+code:"dataset_size   = 500,000 images\nlabel_error    = 23% incorrect labels\ntrain_acc      = 71%  (should be higher)\nval_acc        = 68%  (suspiciously similar to train)\nloss_curve     = noisy, non-smooth",
+rules:[
+  {id:"R1",if:"loss curve is noisy and non-smooth despite large dataset",fires:"Training signal may be inconsistent — suspect label issues",cf:82},
+  {id:"R2",if:"known high annotator disagreement in labels",fires:"Label noise is present in training data",cf:91},
+  {id:"R3",if:"inconsistent training signal + confirmed label noise",fires:"DIAGNOSIS: Label Noise degrading model",cf:93}
+],
+hypotheses:[{label:"Label Noise",cf:93,color:"#ef4444"},{label:"Underfitting",cf:15,color:"#10b981"},{label:"Data Leakage",cf:10,color:"#f59e0b"}],
+questions:[
+  {q:"Why does label noise degrade model performance beyond just the noisy examples?",opts:["Noisy labels only affect the noisy examples","Noisy labels create contradictory training signals — the model sees the same features mapped to different labels, producing confused internal representations","Label noise increases dataset diversity","Noisy labels are automatically ignored by the loss function"],ans:1,hint:"The model sees contradictions.",exp:"When 23% of labels are wrong, the model encounters cases where nearly identical inputs have different labels. This creates contradictory gradients that confuse the model's internal representations. The loss function tries to satisfy all labels, including the incorrect ones, leading to compromised features that hurt performance on all examples."},
+  {q:"The train_acc (71%) and val_acc (68%) are surprisingly similar. What does this indicate?",opts:["Perfect generalization","The model is not memorizing training data, possibly because noisy labels prevent it from fitting the training set","The model is heavily regularized","Validation set is identical to training set"],ans:1,hint:"Usually train_acc >> val_acc. What prevents memorization here?",exp:"Normally, a model memorizes training data leading to higher train_acc than val_acc. With 23% label noise, the training set is internally inconsistent and harder to memorize. The model can't overfit to noisy contradictions, leading to the unusual pattern of train_acc ≈ val_acc — both limited by the noisy signal."},
+  {q:"Which technique specifically helps train robust models in the presence of label noise?",opts:["Increase learning rate","Label smoothing, confident learning, or noise-robust loss functions (e.g., symmetric cross-entropy)","Remove all data augmentation","Use batch size of 1"],ans:1,hint:"Techniques that reduce sensitivity to individual labels.",exp:"Label smoothing softens one-hot targets (e.g., 0.9 for correct class, 0.1/N for others), reducing overconfidence on possibly-wrong labels. Confident Learning (Northcutt et al.) identifies likely mislabeled examples for removal. Symmetric cross-entropy is designed to be robust to label noise by design."},
+  {q:"What does the CF=93% for 'Label Noise' indicate about the other hypotheses?",opts:["Other hypotheses are impossible","Other hypotheses (Underfitting CF=15%, Leakage CF=10%) remain possible but are unlikely to be the primary cause","CF must sum to 100%","The other hypotheses are automatically ruled out"],ans:1,hint:"Expert systems handle uncertainty — not everything is binary.",exp:"Expert systems are designed to handle uncertainty. CF=93% means very high confidence in Label Noise as the primary diagnosis, but CF=15% for Underfitting means the expert cannot completely rule it out (maybe the model is slightly too simple AND the labels are noisy). This mirrors clinical diagnosis where multiple factors often coexist."},
+  {q:"To verify the label noise diagnosis, what investigation should the expert system recommend?",opts:["Train a larger model","Conduct inter-annotator agreement analysis (Cohen's Kappa) and randomly audit a sample of labels","Increase learning rate","Remove validation set"],ans:1,hint:"Verify the suspected root cause directly.",exp:"Inter-annotator agreement (Cohen's Kappa) quantifies how much annotators agree — Kappa < 0.6 indicates significant disagreement. Randomly auditing a stratified sample of labels provides direct evidence of the error rate. This is the expert system's HOW recommendation: verify the diagnosis before investing in fixes."}
+]},
+
+/* 14 */
+{topic:"Batch Normalization Misconfiguration at Inference",type:"Deployment Issue",diff:"Hard",diffCls:"badge-red",
+desc:"A model achieves 94% validation accuracy during training but only 61% when deployed to production. The code is identical. Batch size changes from 64 (training) to 1 (inference).",
+code:"train_val_acc    = 94%  (batch_size=64, model.train())\nprod_accuracy    = 61%  (batch_size=1, model.train())\n--- fix ---\nprod_accuracy    = 93%  (batch_size=1, model.eval())",
+rules:[
+  {id:"R1",if:"large gap between training validation and production accuracy with same code",fires:"Model behavior differs between training and production modes",cf:90},
+  {id:"R2",if:"batch normalization present AND model.train() used during inference",fires:"BN uses batch statistics (unreliable for batch=1) instead of running statistics",cf:92},
+  {id:"R3",if:"mode-dependent behavior + BN + batch=1",fires:"DIAGNOSIS: model.eval() not called at inference — BatchNorm bug",cf:97}
+],
+hypotheses:[{label:"BatchNorm Mode Bug",cf:97,color:"#ef4444"},{label:"Data Shift",cf:15,color:"#f59e0b"},{label:"Model Overfit",cf:10,color:"#10b981"}],
+questions:[
+  {q:"Why does BatchNorm behave differently in train() vs eval() mode?",opts:["eval() disables backpropagation","In train mode, BN normalizes using current batch statistics (mean/std of that batch). In eval mode, it uses running statistics accumulated over the entire training set","train() mode uses more memory","eval() mode disables all layers"],ans:1,hint:"The statistics source is different.",exp:"BatchNorm in train mode computes mean and std from the current mini-batch (batch=64 gives reasonable statistics). In eval mode, it uses the exponential moving average of statistics accumulated during training (stable, dataset-wide). With batch=1, train-mode BN computes meaningless single-sample statistics, completely corrupting normalization."},
+  {q:"What single line of code fixes this production bug?",opts:["model.train()","model.eval()","model.freeze()","torch.no_grad()"],ans:1,hint:"Switch the model mode.",exp:"model.eval() switches PyTorch models to evaluation mode, where: (1) BatchNorm uses running statistics instead of batch statistics, (2) Dropout is disabled (all neurons active). This one call is mandatory before any inference in PyTorch and is a very common deployment bug."},
+  {q:"Besides BatchNorm, what other layer behaves differently in train vs eval mode?",opts:["Linear layers","Convolutional layers","Dropout","ReLU"],ans:2,hint:"It randomly disables neurons.",exp:"Dropout is also mode-dependent: in train mode it randomly zeroes neurons (with the specified rate), in eval mode it is fully disabled and all neurons are active. Forgetting model.eval() means both BatchNorm statistics and Dropout behavior are wrong during inference."},
+  {q:"The expert system reaches CF=97% for 'BatchNorm Mode Bug'. Why is it so confident?",opts:["It guessed","R1 (mode difference), R2 (BN behavior), and R3 combine with near-perfect diagnostic precision — BatchNorm mode bugs produce this exact symptom pattern reliably","97 is the default CF","It analyzed the source code"],ans:1,hint:"The symptom pattern is highly specific.",exp:"The combination of symptoms — identical code performing well in training but failing in production, fixed immediately by model.eval() — is an extremely specific pattern with almost no alternative explanation. The CF combination of R1 (0.90) and R2 (0.92) yields CF_combined ≈ 0.99, and R3 adjusts to 0.97 based on the expert's calibrated confidence."},
+  {q:"This bug is a deployment error, not a training error. What Expert System component is most useful here?",opts:["Knowledge Base — adding a new 'deployment checklist' rule","Inference Engine — running backward chaining","Working Memory — storing batch size observation","Explanation Facility — explaining root cause to the deployment engineer"],ans:0,hint:"The fix is adding knowledge about deployment best practices.",exp:"The primary value here is in the Knowledge Base — adding production deployment rules like 'IF batch_size < 8 at inference AND BatchNorm present THEN verify model.eval() is called'. The Explanation Facility is valuable for communicating the diagnosis, but the KB rule is what prevents this bug in future deployments."}
+]},
+
+/* 15 */
+{topic:"Hyperparameter Tuning — Random vs Grid Search",type:"Optimization Strategy Issue",diff:"Medium",diffCls:"badge-amber",
+desc:"A team spends 2 weeks on grid search over 5 hyperparameters with 5 values each, evaluating 3125 configurations. They find a mediocre solution. A colleague runs 50 random search trials in 2 hours and finds a significantly better configuration.",
+code:"grid_search_configs  = 5^5 = 3125  (2 weeks)\nrandom_search_trials = 50         (2 hours)\nbest_grid_accuracy   = 84.2%\nbest_random_accuracy = 91.7%",
+rules:[
+  {id:"R1",if:"grid search exhausted but random search finds better solution",fires:"Search space may not be uniformly important across all dimensions",cf:87},
+  {id:"R2",if:"few hyperparameters are dominant AND grid wastes resources on unimportant ones",fires:"Random search samples all dimensions better per trial",cf:90},
+  {id:"R3",if:"random outperforms grid with far fewer trials",fires:"DIAGNOSIS: Grid search inefficiency — use random or Bayesian search",cf:92}
+],
+hypotheses:[{label:"Search Inefficiency",cf:92,color:"#ef4444"},{label:"Underfitting",cf:10,color:"#10b981"},{label:"Overfitting",cf:8,color:"#f59e0b"}],
+questions:[
+  {q:"Why does random search often outperform grid search for hyperparameter tuning?",opts:["Random search tries more configurations","In practice, only 1-2 hyperparameters strongly influence performance. Grid search wastes resources on all combinations of unimportant ones, while random search samples each dimension more densely across trials","Grid search is always better given enough time","Random search gets lucky"],ans:1,hint:"Not all hyperparameters matter equally.",exp:"Bergstra & Bengio (2012) showed that in many ML tasks, only 1-2 hyperparameters are critical. Grid search wastes exponential resources on all combinations including unimportant dimensions. Random search independently samples each dimension per trial, giving better coverage of important dimensions per unit compute."},
+  {q:"3125 grid configs vs 50 random trials: what is the compute ratio?",opts:["1:1","62.5:1","50:1","3125:50 = 62.5x more compute for grid search"],ans:3,hint:"3125 ÷ 50 = ?",exp:"Grid search required 62.5x more compute than random search. This dramatic difference illustrates why grid search becomes infeasible as the number of hyperparameters grows. Adding just one more hyperparameter with 5 values multiplies grid search cost by 5, while random search cost stays fixed at your trial budget."},
+  {q:"What is Bayesian hyperparameter optimization and why is it superior to both?",opts:["It uses Bayes theorem to always find the global optimum","It builds a probabilistic model of the objective function and uses it to intelligently select the next trial based on previous results","It is just random search with a different name","It is grid search with adaptive spacing"],ans:1,hint:"It learns from previous trials.",exp:"Bayesian optimization (Optuna, Hyperopt, BOA) maintains a surrogate model (Gaussian Process or Tree Parzen Estimator) that predicts performance across the hyperparameter space. After each trial, it updates this model and selects the next configuration most likely to improve. This typically finds good solutions in 50-200 trials vs thousands for grid search."},
+  {q:"From an expert system perspective, 'IF grid search exhausted but performance is mediocre THEN try random/Bayesian search' is stored in:",opts:["Working Memory","Inference Engine execution stack","Knowledge Base as a production rule","Explanation Facility output"],ans:2,hint:"IF-THEN rules about what to do in a situation.",exp:"This is a production rule in the Knowledge Base — expert knowledge encoded as an IF-THEN statement. It represents the accumulated wisdom of ML practitioners: 'grid search with many hyperparameters is inefficient; switch strategy.' The Inference Engine reads this from the KB and fires it when the matching conditions appear in Working Memory."},
+  {q:"The expert system's diagnosis of 'Search Inefficiency' (CF=92%) is reached through forward chaining. What is the initial fact that starts the chain?",opts:["The KB rule about random search","The Inference Engine starting a new session","The observed fact: random search outperforms grid search with 62.5x fewer trials","The student's name and ID"],ans:2,hint:"Forward chaining starts from observed evidence.",exp:"Forward chaining is data-driven: it starts from observable facts in Working Memory. The initial triggering fact is: 'random_search_accuracy (91.7%) > grid_search_accuracy (84.2%) with 62.5x fewer trials'. This fact fires R1, which adds new facts, enabling R2, then R3, building up to the final diagnosis. The evidence drives everything."}
+]}
+
+]; /* END KB */
+
+/* ================================================================
+   STATE
+================================================================ */
+const S = {
+  name:'', id:'',
+  scenarios:[], qi:0, intraQi:0,
+  score:0, correct:0, hints:0,
+  answers:[], hintShown:false,
+  elapsed:0, timer:null, startTime:null
+};
+
+/* ================================================================
+   UTILS
+================================================================ */
+function q(id){return document.getElementById(id);}
+function show(...ids){
+  ['sLogin','sLoad','sGame','sReport'].forEach(x=>q(x).classList.add('hidden'));
+  ids.forEach(x=>q(x).classList.remove('hidden'));
+  window.scrollTo(0,0);
+}
+function hashCode(s){let h=0;for(let i=0;i<s.length;i++)h=(h<<5)-h+s.charCodeAt(i)|0;return Math.abs(h);}
+function shuffle(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+function codeFor(name,id){
+  return 'ES-'+(hashCode(name+id).toString(36).toUpperCase().slice(0,4))+'-'+(Date.now().toString(36).toUpperCase().slice(-4));
+}
+
+/* ================================================================
+   LOGIN
+================================================================ */
+function doLogin(){
+  const name=q('inName').value.trim();
+  const id=q('inId').value.trim();
+  if(!/^[A-Za-z .]+$/.test(name)){q('loginErr').textContent='Name must contain letters only.';return;}
+  if(!/^[0-9]+$/.test(id)){q('loginErr').textContent='ID must contain numbers only.';return;}
+  S.name=name; S.id=id;
+  q('loadName').textContent=name;
+  show('sLoad');
+  const msgs=['Loading knowledge base (15 NN/DL scenarios)...','Shuffling scenario pool...','Selecting 10 unique scenarios...','Picking 1 question per scenario...','Compiling certainty factors...','Ready!'];
+  let mi=0;
+  const iv=setInterval(()=>{q('loadMsg').textContent=msgs[Math.min(mi++,msgs.length-1)];},400);
+  setTimeout(()=>{
+    clearInterval(iv);
+    // Pick 10 random scenarios, then pick 1 random question from each
+    const picked=shuffle(KB).slice(0,10);
+    S.scenarios=picked.map(sc=>({
+      ...sc,
+      pickedQ: sc.questions[Math.floor(Math.random()*sc.questions.length)]
+    }));
+    S.qi=0; S.intraQi=0;
+    S.score=0; S.correct=0; S.hints=0; S.answers=[];
+    S.startTime=Date.now();
+    startTimer();
+    renderQ();
+    show('sGame');
+  },2400);
+}
+
+/* ================================================================
+   TIMER
+================================================================ */
+function startTimer(){
+  if(S.timer)clearInterval(S.timer);
+  S.timer=setInterval(()=>{
+    S.elapsed=Math.floor((Date.now()-S.startTime)/1000);
+    q('hudTime').textContent=
+      String(Math.floor(S.elapsed/60)).padStart(2,'0')+':'+
+      String(S.elapsed%60).padStart(2,'0');
+  },1000);
+}
+
+/* ================================================================
+   RENDER — pulls from S.scenarios[S.qi].questions[S.intraQi]
+================================================================ */
+function renderQ(){
+  const sc=S.scenarios[S.qi];
+  const qo=sc.pickedQ;
+  const totalScenarios=S.scenarios.length;
+
+  /* HUD */
+  q('hudScore').textContent=S.score;
+  q('hudQ').textContent=(S.qi+1)+'/'+totalScenarios;
+  q('hudCF').textContent=sc.hypotheses[0].cf+'%';
+
+  /* Progress bar */
+  q('progFill').style.width=Math.round(((S.qi)/totalScenarios)*100)+'%';
+
+  /* Step dots — one per question/scenario */
+  q('stepRow').innerHTML=S.scenarios.map((_,i)=>
+    `<div class="sdot ${i<S.qi?'done':i===S.qi?'active':''}"></div>`
+  ).join('');
+
+  /* Scenario info */
+  q('scTitle').textContent=sc.topic;
+  q('scType').textContent=sc.type;
+  q('diffBadge').textContent=sc.diff;
+  q('diffBadge').className='badge '+sc.diffCls;
+  q('scDesc').textContent=sc.desc;
+  q('codeBody').textContent=sc.code;
+
+  /* Forward Chaining steps */
+  q('chainSteps').innerHTML=sc.rules.map(r=>`
+    <div class="chain-step">
+      <div class="chain-num">${r.id}</div>
+      <div>
+        <div class="chain-rule">IF: ${r.if}</div>
+        <div class="chain-fact">→ THEN: ${r.fires}</div>
+        <div class="chain-cf" style="color:${r.cf>=90?'var(--green)':r.cf>=75?'var(--amber)':'var(--red)'}">CF = ${r.cf}%</div>
+      </div>
+    </div>`).join('');
+
+  /* CF bars */
+  q('cfBars').innerHTML=sc.hypotheses.map(h=>`
+    <div class="cf-wrap">
+      <div class="cf-label">${h.label}</div>
+      <div class="cf-track">
+        <div class="cf-fill" style="width:${h.cf}%;background:${h.color}">
+          <span class="cf-val">${h.cf}%</span>
+        </div>
+      </div>
+    </div>`).join('');
+
+  /* Hint + explain reset */
+  q('hintBar').style.display='none';
+  q('hintBar').textContent='';
+  q('hintBtn').style.display='block';
+  q('nextBtn').style.display='none';
+  q('explainBox').classList.add('hidden');
+
+  /* Question */
+  q('qCounter').textContent=`Question ${S.qi+1} of ${totalScenarios}`;
+  q('qText').textContent=qo.q;
+
+  /* Options */
+  q('opts').innerHTML='';
+  qo.opts.forEach((o,i)=>{
+    const b=document.createElement('button');
+    b.className='opt'; b.textContent=o;
+    b.onclick=()=>selectAns(i);
+    q('opts').appendChild(b);
+  });
+
+  S.hintShown=false;
+}
+
+/* ================================================================
+   ANSWER
+================================================================ */
+function selectAns(idx){
+  const sc=S.scenarios[S.qi];
+  const qo=sc.pickedQ;
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=null);
+  document.querySelectorAll('.opt')[qo.ans].classList.add('correct');
+  const ok=idx===qo.ans;
+  if(!ok) document.querySelectorAll('.opt')[idx].classList.add('wrong');
+  const pts=ok?(S.hintShown?15:20):0;
+  S.score+=pts;
+  if(ok)S.correct++;
+  S.answers.push({scenarioTopic:sc.topic,q:qo.q,chosen:qo.opts[idx],correct:qo.opts[qo.ans],ok,pts,exp:qo.exp});
+  q('hintBtn').style.display='none';
+  q('nextBtn').style.display='block';
+  q('explainText').textContent=qo.exp;
+  q('explainBox').classList.remove('hidden');
+  q('hudScore').textContent=S.score;
+}
+
+function doHint(){
+  if(S.hintShown)return;
+  S.hintShown=true; S.hints++;
+  const qo=S.scenarios[S.qi].pickedQ;
+  q('hintBar').textContent='💡 '+qo.hint;
+  q('hintBar').style.display='block';
+}
+
+/* ================================================================
+   NEXT — moves intraQi, then qi
+================================================================ */
+function doNext(){
+  S.qi++;
+  if(S.qi>=S.scenarios.length){
+    clearInterval(S.timer);
+    buildReport();
+  } else {
+    renderQ();
+  }
+}
+
+/* ================================================================
+   REPORT
+================================================================ */
+function buildReport(){
+  const totalQs=S.scenarios.length;  // 10 questions total (1 per scenario)
+  const tot=totalQs*20;
+  const pct=Math.round(S.score/tot*100);
+  const m=String(Math.floor(S.elapsed/60)).padStart(2,'0');
+  const s=String(S.elapsed%60).padStart(2,'0');
+  const date=new Date().toLocaleDateString('en-GB',{year:'numeric',month:'long',day:'numeric'});
+  const code=codeFor(S.name,S.id);
+
+  let title,level,ringColor,feedback;
+  if(pct>=90){
+    title='Expert Level!';level='Expert (A+)';ringColor='var(--green)';
+    feedback='Outstanding performance across all 10 NN/DL scenarios. You demonstrated deep understanding of overfitting, gradient problems, data quality issues, and expert system architecture. Your knowledge of Certainty Factors and Forward Chaining is excellent.';
+  } else if(pct>=70){
+    title='Proficient';level='Proficient (B)';ringColor='var(--accent)';
+    feedback='Good understanding of NN/DL diagnostics. Review your weaker areas — pay attention to how CF values combine across rules, and the distinction between different gradient problems (vanishing vs exploding). Re-read the inference engine module.';
+  } else if(pct>=50){
+    title='Developing';level='Developing (C)';ringColor='var(--amber)';
+    feedback='Basic concepts understood. Focus on the core NN/DL failure modes: overfitting, class imbalance, data leakage, and gradient issues. Practice mapping symptoms to diagnoses using IF-THEN reasoning before re-attempting.';
+  } else {
+    title='Needs Practice';level='Beginner (D)';ringColor='var(--red)';
+    feedback='Review NN/DL fundamentals and Expert System components before re-attempting. Start with: overfitting vs underfitting, forward chaining mechanics, and what Certainty Factors represent. Use the explanation texts after each question as a study guide.';
+  }
+
+  q('gradeRing').style.borderColor=ringColor;
+  q('gradePct').style.color=ringColor;
+  q('gradePct').textContent=pct+'%';
+  q('repTitle').textContent=title;
+  q('repSub').textContent=`${S.score} / ${tot} points  •  ${S.correct}/${totalQs} correct  •  NN/DL Expert System`;
+  q('stPts').textContent=S.score;
+  q('stAcc').textContent=pct+'%';
+  q('stTime').textContent=m+':'+s;
+  q('aiFeedback').textContent=feedback;
+
+  q('rName').textContent=S.name;
+  q('rId').textContent=S.id;
+  q('rTopic').textContent='Neural Networks & Deep Learning';
+  q('rScore').textContent=`${S.score}/${tot} (${pct}%)`;
+  q('rLevel').textContent=level;
+  q('rQs').textContent=`${S.correct} / ${totalQs} correct`;
+  q('rHints').textContent=S.hints;
+  q('rTime').textContent=`${m}:${s} min`;
+  q('rDate').textContent=date;
+  q('rCode').textContent=code;
+  q('verifyBox').textContent=code;
+
+  /* Performance bars */
+  q('perfBars').innerHTML=S.answers.map((a,i)=>`
+    <div class="bar-row">
+      <span class="bar-lbl">Q${i+1}</span>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:${a.ok?'100%':'22%'};background:${a.ok?'var(--green)':'var(--red)'}">
+          <span class="bar-val">${a.pts}pts</span>
+        </div>
+      </div>
+    </div>`).join('');
+
+  /* Answer log */
+  q('ansLog').innerHTML=S.answers.map((a,i)=>`
+    <div class="ans-item">
+      <div class="ans-q">Q${i+1} [${a.scenarioTopic}]: ${a.q}</div>
+      <div style="font-size:13px;color:${a.ok?'var(--green)':'var(--red)'};margin-bottom:3px">${a.ok?'✓':'✗'} ${a.chosen}</div>
+      ${!a.ok?`<div style="font-size:11px;color:var(--green);margin-bottom:3px">✓ Correct: ${a.correct}</div>`:''}
+      <div style="font-size:11px;color:var(--muted);font-style:italic;line-height:1.5">${a.exp}</div>
+    </div>`).join('');
+
+  /* Share text */
+  const scenarioList=S.scenarios.map((sc,i)=>`  ${i+1}. ${sc.topic}`).join('\n');
+  q('shareBox').textContent=
+`╔══════════════════════════════════════════════════╗
+║    DEBUGMIND NN/DL EXPERT SYSTEM — REPORT v4.1  ║
+║  Forward Chaining · Certainty Factors · 10 KB   ║
+╚══════════════════════════════════════════════════╝
+
+  Name            : ${S.name}
+  Student ID      : ${S.id}
+  Domain          : Neural Networks & Deep Learning
+  Score           : ${S.score} / ${tot}  (${pct}%)
+  Accuracy        : ${S.correct} / ${totalQs} questions correct
+  Hints used      : ${S.hints}
+  Time taken      : ${m}:${s} minutes
+  Level           : ${level}
+  Date            : ${date}
+
+  Scenarios tested:
+${scenarioList}
+
+  ┌──────────────────────────────────────────────┐
+  │  VERIFICATION CODE :  ${code.padEnd(25)}│
+  └──────────────────────────────────────────────┘
+
+  Expert Feedback:
+  "${feedback}"
+
+══════════════════════════════════════════════════
+  Authenticated via DebugMind Expert System v4.1
+  Computer Science · AI Graduation Project
+══════════════════════════════════════════════════`;
+
+  show('sReport');
+}
+
+function doCopy(){
+  navigator.clipboard.writeText(q('shareBox').textContent).then(()=>{
+    const b=q('copyBtn'); b.textContent='✅ COPIED!';
+    setTimeout(()=>b.textContent='📋 COPY FULL REPORT',2500);
+  });
+}
+
+function doRestart(){location.reload();}
+</script>
+</body>
+</html>
